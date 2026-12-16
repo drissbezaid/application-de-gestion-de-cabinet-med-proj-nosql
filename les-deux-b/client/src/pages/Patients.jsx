@@ -1,15 +1,19 @@
 import { useState } from 'react'
-import { Plus, Trash2, Pencil, X } from 'lucide-react'
-import { api, fmtDate, toInputDate, fullName } from '../api.js'
+import { Plus, Trash2, Pencil, X, Stethoscope } from 'lucide-react'
+import { api, fmtDate, toInputDate, fullName, doctorLabel } from '../api.js'
 import { useList } from '../useList.js'
+import { useAuth } from '../auth.js'
 
-const EMPTY = { firstName: '', lastName: '', birthDate: '', gender: '', phone: '', bloodType: '' }
-const EMPTY_HISTORY = { date: '', condition: '', treatment: '', notes: '' }
+const EMPTY = { firstName: '', lastName: '', email: '', birthDate: '', gender: '', phone: '', bloodType: '' }
+const EMPTY_HISTORY = { date: '', condition: '', treatment: '', notes: '', doctorId: '' }
 
 const age = (d) => (d ? Math.floor((Date.now() - new Date(d)) / 31557600000) : null)
 
 export default function Patients() {
+  const user = useAuth()
+  const isDoctor = user.role === 'doctor'
   const { items: patients, error, setError, reload } = useList('/patients')
+  const { items: doctors } = useList('/doctors')
   const [selectedId, setSelectedId] = useState(null)
   const [form, setForm] = useState(null) // null = fermé, sinon {..., _id?}
   const [history, setHistory] = useState(EMPTY_HISTORY)
@@ -29,6 +33,9 @@ export default function Patients() {
       const body = Object.fromEntries(Object.keys(EMPTY).map((k) => [k, form[k] || null]))
       body.firstName = form.firstName
       body.lastName = form.lastName
+      body.email = form.email
+      // Création : on crée aussi le compte du patient avec un mot de passe provisoire
+      if (!form._id) body.password = form.password
       const saved = form._id ? await api.put(`/patients/${form._id}`, body) : await api.post('/patients', body)
       setForm(null)
       setSelectedId(saved._id)
@@ -80,6 +87,10 @@ export default function Patients() {
           <div className="grid">
             <label>Prénom *<input required value={form.firstName} onChange={set('firstName')} /></label>
             <label>Nom *<input required value={form.lastName} onChange={set('lastName')} /></label>
+            <label>Email (identifiant de connexion) *<input type="email" required value={form.email} onChange={set('email')} /></label>
+            {!form._id && (
+              <label>Mot de passe provisoire *<input required minLength={6} value={form.password || ''} onChange={set('password')} /></label>
+            )}
             <label>Date de naissance<input type="date" value={form.birthDate} onChange={set('birthDate')} /></label>
             <label>Sexe
               <select value={form.gender} onChange={set('gender')}>
@@ -94,7 +105,8 @@ export default function Patients() {
               </select>
             </label>
           </div>
-          <button className="primary">Enregistrer</button>
+          <button className="primary">{form._id ? 'Enregistrer' : 'Créer le dossier et le compte'}</button>
+          {!form._id && <small>Communiquez l'email et le mot de passe au patient pour qu'il puisse consulter son dossier.</small>}
         </form>
       )}
 
@@ -127,6 +139,7 @@ export default function Patients() {
                 <div><dt>Sexe</dt><dd>{selected.gender || '—'}</dd></div>
                 <div><dt>Téléphone</dt><dd>{selected.phone || '—'}</dd></div>
                 <div><dt>Groupe sanguin</dt><dd>{selected.bloodType || '—'}</dd></div>
+                <div><dt>Email</dt><dd className="wrap">{selected.email || '—'}</dd></div>
               </dl>
 
               <h3>Historique médical <span className="badge">{selected.medicalHistory.length}</span></h3>
@@ -140,6 +153,7 @@ export default function Patients() {
                         <strong>{h.condition}</strong>
                         {h.treatment && <span>Traitement : {h.treatment}</span>}
                         {h.notes && <em>{h.notes}</em>}
+                        <span className="by"><Stethoscope size={13} /> {doctorLabel(h.doctorId)}</span>
                       </div>
                       <button className="icon danger" title="Retirer" onClick={() => removeHistory(h._id)}><Trash2 size={14} /></button>
                     </li>
@@ -152,6 +166,14 @@ export default function Patients() {
                 <input required placeholder="Pathologie *" value={history.condition} onChange={setH('condition')} />
                 <input placeholder="Traitement" value={history.treatment} onChange={setH('treatment')} />
                 <input placeholder="Notes" value={history.notes} onChange={setH('notes')} />
+                {isDoctor ? (
+                  <span className="fixed" title="Le traitement est enregistré à votre nom"><Stethoscope size={14} /> Vous</span>
+                ) : (
+                  <select required value={history.doctorId} onChange={setH('doctorId')} aria-label="Médecin traitant">
+                    <option value="">Médecin *</option>
+                    {doctors.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}
+                  </select>
+                )}
                 <button className="primary"><Plus size={16} /> Ajouter</button>
               </form>
             </>

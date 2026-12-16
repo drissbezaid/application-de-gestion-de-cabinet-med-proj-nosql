@@ -1,7 +1,11 @@
 import { Router } from "express";
 import Prescription from "../models/Prescription.js";
 
+import { requireAuth, requireOrg } from "../middleware/auth.js";
+
+// Réservé à l'organisation (le patient voit les siens via /api/me)
 const r = Router();
+r.use(requireAuth, requireOrg);
 
 r.get("/", async (req, res, next) => {
   try {

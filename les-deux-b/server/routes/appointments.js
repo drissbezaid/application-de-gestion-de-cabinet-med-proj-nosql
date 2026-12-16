@@ -1,7 +1,11 @@
 import { Router } from "express";
 import Appointment from "../models/Appointment.js";
 
+import { requireAuth, requireOrg } from "../middleware/auth.js";
+
+// Réservé à l'organisation (le patient voit les siens via /api/me)
 const r = Router();
+r.use(requireAuth, requireOrg);
 
 // populate() remplace les ids par le patient et le médecin
 r.get("/", async (req, res, next) => {

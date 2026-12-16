@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { Plus, Trash2, X } from 'lucide-react'
 import { api, fmtDate, fullName } from '../api.js'
 import { useList } from '../useList.js'
+import { useAuth } from '../auth.js'
 
 const EMPTY_MED = { name: '', dosage: '', duration: '' }
 const EMPTY = { patientId: '', doctorId: '', medications: [EMPTY_MED] }
 
 export default function Prescriptions() {
+  const user = useAuth()
   const { items: prescriptions, error, setError, reload } = useList('/prescriptions')
   const { items: patients } = useList('/patients')
   const { items: doctors } = useList('/doctors')
@@ -36,7 +38,7 @@ export default function Prescriptions() {
     <>
       <header className="page-head">
         <h1>Ordonnances</h1>
-        <button className="primary" onClick={() => setForm(EMPTY)}><Plus size={16} /> Nouvelle ordonnance</button>
+        <button className="primary" onClick={() => setForm({ ...EMPTY, doctorId: user.doctorId || '' })}><Plus size={16} /> Nouvelle ordonnance</button>
       </header>
       {error && <p className="error">{error}</p>}
 
