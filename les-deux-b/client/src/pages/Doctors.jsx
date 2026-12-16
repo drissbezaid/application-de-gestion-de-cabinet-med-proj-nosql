@@ -9,15 +9,23 @@ const EMPTY = { name: '', specialty: '', email: '', phone: '' }
 export default function Doctors() {
   const user = useAuth()
   const isAdmin = user.role === 'admin'
-  const { items: doctors, error, setError, reload } = useList('/doctors')
+  const { items: doctors, error, setError, reload, refresh } = useList('/doctors')
   const { items: specialties } = useList('/doctors/specialties')
   const [form, setForm] = useState(null)
 
-  // Rafraîchit la présence des médecins toutes les 20 secondes
+  // Présence à jour automatiquement : toutes les 3 secondes, au retour sur l'onglet,
+  // et immédiatement quand le médecin connecté change son statut
   useEffect(() => {
-    const t = setInterval(reload, 20000)
-    return () => clearInterval(t)
-  }, [reload])
+    const update = () => { if (!document.hidden) refresh() }
+    const t = setInterval(update, 3000)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      clearInterval(t)
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [refresh])
+
+  useEffect(() => { refresh() }, [user.status, refresh])
 
   const run = async (fn) => {
     try { await fn(); setError('') } catch (e) { setError(e.message) }

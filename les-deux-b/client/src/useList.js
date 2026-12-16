@@ -11,6 +11,9 @@ export function useList(url) {
     [url],
   )
 
+  // Rafraîchissement en arrière-plan : n'efface pas un message d'erreur affiché
+  const refresh = useCallback(() => api.get(url).then(setItems, () => {}), [url])
+
   useEffect(() => {
     let active = true
     api.get(url).then(
@@ -20,5 +23,5 @@ export function useList(url) {
     return () => { active = false }
   }, [url])
 
-  return { items, error, setError, reload }
+  return { items, error, setError, reload, refresh }
 }
