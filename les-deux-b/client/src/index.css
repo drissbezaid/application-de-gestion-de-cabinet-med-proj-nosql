@@ -79,7 +79,7 @@ label { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; co
 .search { margin-bottom: .4rem; }
 .row { flex-direction: column; align-items: flex-start; gap: 0; border-color: transparent; text-align: left; width: 100%; }
 .row.selected { background: var(--accent-soft); border-color: var(--accent); }
-.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1rem 0 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .8rem; margin: 1rem 0 0; }
 .facts dt { font-size: .8rem; color: var(--muted); }
 .facts dd { margin: 0; font-weight: 600; }
 .timeline { list-style: none; margin: 0; padding: 0 0 0 1rem; border-left: 2px solid var(--accent-soft); }
@@ -112,10 +112,52 @@ tr:last-child td { border-bottom: none; }
 .rx ul { margin: .9rem 0 0; padding-left: 1.1rem; }
 .rx li { margin-bottom: .3rem; }
 
+/* Connexion */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; background: #12343b; }
+.login-card { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 1rem; padding: 2rem 1.75rem; }
+.brand.dark { margin-bottom: 0; padding: 0; }
+.brand.dark small { color: var(--muted); }
+.with-icon { display: flex; align-items: center; gap: .5rem; border: 1px solid var(--border); border-radius: 8px; padding: 0 .6rem; color: var(--muted); background: #fff; }
+.with-icon:focus-within { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+.with-icon input { border: none; padding-left: 0; }
+.with-icon input:focus { outline: none; }
+button.full { width: 100%; justify-content: center; }
+.center { text-align: center; padding: 3rem 1rem; }
+
+/* Personne connectée (bas de la barre latérale) */
+.sidebar { display: flex; flex-direction: column; }
+.me { margin-top: auto; padding: 1rem .4rem 0; border-top: 1px solid rgba(255,255,255,.12); display: flex; flex-direction: column; gap: .7rem; }
+.me-name { display: flex; align-items: center; gap: .6rem; }
+.me-name strong { display: block; }
+.me-name small { color: #9fb7bb; }
+.me-status { color: #9fb7bb; }
+.me-status select { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: #fff; }
+.me-status option { color: var(--text); }
+.logout { border: none; background: transparent; color: #c9d8db; padding: .5rem 0; }
+.logout:hover { color: #fff; }
+
+/* Statut des médecins */
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #9aa5b1; flex-shrink: 0; }
+.dot.online { background: #22a559; }
+.dot.pause { background: #f0a020; }
+.dot.rdv { background: #e5533d; }
+.presence { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.presence.online { color: #1e7e34; }
+.presence.pause { color: #b26b00; }
+.presence.rdv { color: #c0392b; }
+.me-row td { background: var(--accent-soft); }
+
+/* Médecin de chaque traitement */
+.by { display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; color: var(--accent); font-weight: 500; }
+.fixed { display: inline-flex; align-items: center; gap: .3rem; padding: .5rem .7rem; border: 1px dashed var(--border); border-radius: 8px; color: var(--muted); flex-shrink: 0; }
+.wrap { overflow-wrap: anywhere; }
+
 @media (max-width: 800px) {
   .layout { flex-direction: column; }
   .sidebar { width: auto; }
   .split { grid-template-columns: 1fr; }
   .facts { grid-template-columns: repeat(2, 1fr); }
+  .me { margin-top: 1rem; }
+  table { display: block; overflow-x: auto; }
   .inline-form { flex-wrap: wrap; }
 }

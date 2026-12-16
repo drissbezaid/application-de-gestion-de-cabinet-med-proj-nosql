@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { Plus, Trash2, X } from 'lucide-react'
 import { api, fmtDate, fullName } from '../api.js'
 import { useList } from '../useList.js'
+import { useAuth } from '../auth.js'
 
 const EMPTY = { patientId: '', doctorId: '', date: '', time: '', reason: '' }
 const STATUSES = ['prévu', 'terminé', 'annulé']
 
 export default function Appointments() {
+  const user = useAuth()
   const { items: appointments, error, setError, reload } = useList('/appointments')
   const { items: patients } = useList('/patients')
   const { items: doctors } = useList('/doctors')
@@ -36,7 +38,7 @@ export default function Appointments() {
     <>
       <header className="page-head">
         <h1>Rendez-vous</h1>
-        <button className="primary" onClick={() => setForm(EMPTY)}><Plus size={16} /> Nouveau rendez-vous</button>
+        <button className="primary" onClick={() => setForm({ ...EMPTY, doctorId: user.doctorId || '' })}><Plus size={16} /> Nouveau rendez-vous</button>
       </header>
       {error && <p className="error">{error}</p>}
 
